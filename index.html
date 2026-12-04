@@ -205,9 +205,9 @@ main{padding-block:16px 48px}
  var st=null;try{st=JSON.parse(ls("dakt-v1")||"null");}catch(e){}
  var lang=(st&&st.lang)||((navigator.language||"fr").slice(0,2)==="es"?"es":"fr");
  var AY={warsh:{a:"إِنَّنِيَ أَنَا اَ۬للَّهُ لَآ إِلَٰهَ إِلَّآ أَنَا فَاعْبُدْنِے",g:"وَأَقِمِ اِ۬لصَّلَوٰةَ لِذِكْرِيَۖ",ref:"سورة طه، الآية 13 — رواية ورش"},hafs:{a:"إِنَّنِيٓ أَنَا ٱللَّهُ لَآ إِلَٰهَ إِلَّآ أَنَا۠ فَٱعۡبُدۡنِي",g:"وَأَقِمِ ٱلصَّلَوٰةَ لِذِكۡرِيٓ",ref:"سورة طه، الآية 14 — رواية حفص"}};
- var TR={fr:["Certes, c'est Moi Allah : point de divinité en dehors de Moi. Adore-Moi donc, ","et accomplis la prière pour te souvenir de Moi","."],
+ var TR={fr:["Certes, c'est Moi Allah : point de divinité en dehors de Moi. Adore-Moi donc, ","et accomplis la prière pour te souvenir de Moi","."],
   es:["«Ciertamente, Yo soy Allah: no hay más divinidad que Yo. Adórame, pues, ","y establece la oración para recordarme",".»"]};
- TR.fr[0]="« "+TR.fr[0];TR.fr[2]=". »";
+ TR.fr[0]="« "+TR.fr[0];TR.fr[2]=". »";
  var tr=TR[lang]||TR.fr,te=document.getElementById("sp-tr");te.textContent="";te.lang=lang;
  te.appendChild(document.createTextNode(tr[0]));var gs=document.createElement("span");gs.className="g";gs.textContent=tr[1];te.appendChild(gs);te.appendChild(document.createTextNode(tr[2]));
  var riw=ls("dakt-riwaya")==="hafs"?"hafs":"warsh",timer=null,gone=false,first=!ls("dakt-splash-seen");
