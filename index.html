@@ -24,12 +24,31 @@ button,input,select{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .band{background:var(--brand);color:var(--on-brand);padding-top:env(safe-area-inset-top,0px)}
 .wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px 12px}
-.brand h1{margin:0;font-family:var(--font-display);font-weight:700;font-size:21px;letter-spacing:.06em}
-.brand .sub{font-family:var(--font-quran);color:var(--gold);font-size:18px;line-height:1.2}
-.lang{display:flex;border:1px solid var(--gold);border-radius:999px;overflow:hidden;flex-shrink:0}
-.lang button{background:transparent;border:0;color:var(--on-brand);padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600}
-.lang button[aria-pressed="true"]{background:var(--gold);color:var(--brand)}
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding-block:14px;background:#5D1828}
+.lang{justify-self:start;align-self:center;display:flex;gap:4px}
+.lang button{background:transparent;border:1px solid #C8A462;border-radius:999px;color:#FFFFFF;padding:3px 8px;cursor:pointer;font-size:11px;font-weight:600;line-height:1.4}
+.lang button[aria-pressed="true"]{background:#C8A462;color:#5D1828}
+.brand{text-align:center;direction:rtl;font-family:var(--font-quran);font-weight:700;font-size:26px;line-height:1.3}
+.brand .l1{color:#C8A462}
+.brand .l2{color:#FFFFFF}
+.brand-logo{justify-self:end;align-self:center;width:64px;height:64px;border-radius:50%;background:#FFFFFF;border:2px solid #C8A462;object-fit:cover;display:block}
+@font-face{font-family:"KFGQPC Warsh";src:url("warsh.10.woff2") format("woff2");font-display:block}
+@font-face{font-family:"KFGQPC Hafs";src:url("hafs.18.woff2") format("woff2");font-display:block}
+.splash{position:fixed;inset:0;z-index:100;background:#5D1828;color:#FFFFFF;direction:rtl;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ padding:calc(70px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(80px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));transition:opacity .4s ease;cursor:pointer;overflow:hidden}
+.splash.out{opacity:0}
+.splash .riw{position:absolute;top:calc(26px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:6px;direction:rtl}
+.splash .riw button{font-family:"Amiri",serif;font-weight:700;font-size:15px;line-height:1.5;border:1px solid #C8A462;border-radius:999px;padding:4px 16px;background:transparent;color:#FFFFFF;cursor:pointer}
+.splash .riw button[aria-pressed="true"]{background:#C8A462;color:#5D1828}
+.splash .basm{font-family:"Amiri",serif;font-weight:700;font-size:34px;line-height:1.6;color:#FFFFFF;margin:0}
+.splash .rule{width:60px;height:1px;background:#C8A462;margin:22px auto}
+.splash .ayah{margin:0;color:#FFFFFF;line-height:2.1;max-width:560px}
+.splash .ayah.warsh{font-family:"KFGQPC Warsh","Amiri",serif;font-size:27px}
+.splash .ayah.hafs{font-family:"KFGQPC Hafs","Amiri",serif;font-size:26px}
+.splash .ayah .g{color:#C8A462;white-space:nowrap}
+.splash .tr{direction:ltr;font-family:"Montserrat",sans-serif;font-weight:500;font-size:14px;line-height:1.6;color:#EAD9C0;margin:18px 0 0;max-width:440px}
+.splash .tr .g{color:#C8A462}
+.splash .ref{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom,0px));left:0;right:0;font-family:"Amiri",serif;color:#C8A462;font-size:15px;direction:rtl}
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs .wrap{display:flex;gap:2px}
 .tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:12px 2px 10px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--muted)}
@@ -165,9 +184,46 @@ main{padding-block:16px 48px}
 </style>
 </head>
 <body>
+<div class="splash" id="splash" role="dialog" aria-label="DAK Tadhkir">
+  <div class="riw" role="group" aria-label="رواية"><button type="button" data-riw="warsh">ورش</button><button type="button" data-riw="hafs">حفص</button></div>
+  <p class="basm">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+  <div class="rule"></div>
+  <p class="ayah" id="sp-ayah" lang="ar"></p>
+  <p class="tr" id="sp-tr"></p>
+  <div class="ref" id="sp-ref"></div>
+</div>
+<script>
+(function(){
+ var el=document.getElementById("splash");
+ function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){return null;}}
+ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+ if(ss("dakt-splash")){el.parentNode.removeChild(el);return;}
+ ss("dakt-splash","1");
+ var st=null;try{st=JSON.parse(ls("dakt-v1")||"null");}catch(e){}
+ var lang=(st&&st.lang)||((navigator.language||"fr").slice(0,2)==="es"?"es":"fr");
+ var AY={warsh:{a:"إِنَّنِيَ أَنَا اَ۬للَّهُ لَآ إِلَٰهَ إِلَّآ أَنَا فَاعْبُدْنِے",g:"وَأَقِمِ اِ۬لصَّلَوٰةَ لِذِكْرِيَۖ",ref:"سورة طه، الآية 13 — رواية ورش"},hafs:{a:"إِنَّنِيٓ أَنَا ٱللَّهُ لَآ إِلَٰهَ إِلَّآ أَنَا۠ فَٱعۡبُدۡنِي",g:"وَأَقِمِ ٱلصَّلَوٰةَ لِذِكۡرِيٓ",ref:"سورة طه، الآية 14 — رواية حفص"}};
+ var TR={fr:["Certes, c'est Moi Allah : point de divinité en dehors de Moi. Adore-Moi donc, ","et accomplis la prière pour te souvenir de Moi","."],
+  es:["«Ciertamente, Yo soy Allah: no hay más divinidad que Yo. Adórame, pues, ","y establece la oración para recordarme",".»"]};
+ TR.fr[0]="« "+TR.fr[0];TR.fr[2]=". »";
+ var tr=TR[lang]||TR.fr,te=document.getElementById("sp-tr");te.textContent="";te.lang=lang;
+ te.appendChild(document.createTextNode(tr[0]));var gs=document.createElement("span");gs.className="g";gs.textContent=tr[1];te.appendChild(gs);te.appendChild(document.createTextNode(tr[2]));
+ var riw=ls("dakt-riwaya")==="hafs"?"hafs":"warsh",timer=null,gone=false;
+ function show(){var A=AY[riw],p=document.getElementById("sp-ayah");p.className="ayah "+riw;p.textContent="";
+  p.appendChild(document.createTextNode(A.a+" "));var g=document.createElement("span");g.className="g";g.textContent=A.g;p.appendChild(g);
+  document.getElementById("sp-ref").textContent=A.ref;
+  var bs=el.querySelectorAll("[data-riw]");for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",String(bs[i].getAttribute("data-riw")===riw));}
+ function close(){if(gone)return;gone=true;clearTimeout(timer);el.className="splash out";setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},400);}
+ function arm(){clearTimeout(timer);timer=setTimeout(close,4000);}
+ el.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-riw]");
+  if(b){e.stopPropagation();riw=b.getAttribute("data-riw");ls("dakt-riwaya",riw);show();arm();return;}
+  close();});
+ show();arm();
+})();
+</script>
 <div class="band"><div class="wrap head">
-  <div class="brand"><h1>DAK Tadhkir</h1><div class="sub">بِسْمِ اللَّهِ</div></div>
   <div class="lang" role="group" aria-label="Langue"><button id="lang-fr" type="button">FR</button><button id="lang-es" type="button">ES</button></div>
+  <div class="brand"><div class="l1">دار الكلمة</div><div class="l2">تَذْكِير</div></div>
+  <img class="brand-logo" src="logo.jpg" alt="Dar Al-Kalimah" width="64" height="64">
 </div></div>
 <nav class="tabs" id="tabs"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-tab="today" id="tab-today"></button>
