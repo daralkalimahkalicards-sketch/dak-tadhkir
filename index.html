@@ -456,8 +456,16 @@ function renderSounds(){var st=sndState();if(!st)return "";var h='<div class="ca
  ["adhan","fajr","tahlil"].forEach(function(k){h+='<div class="row"><div class="lbl"><b>'+(k==="adhan"?"Adhan":k==="fajr"?"Adhan · Fajr":"Tahlil")+'</b><span>'+esc(st.names&&st.names[k]||"—")+'</span></div><div class="stepper"><button data-act="sndtest" data-k="'+(k==="adhan"?"dhuhr":k)+'" aria-label="Test">▶</button><button class="plus" data-act="sndpick" data-k="'+k+'" aria-label="Choisir" style="width:auto;padding:0 10px;font-size:13px">…</button></div></div>';});
  h+='<div class="row"><div class="lbl"><b>Stop</b></div><button class="tag" data-act="sndstop">■</button></div>';
  ["tahlil","fajr","dhuhr","asr","maghrib","isha"].forEach(function(e){var on=!!(st.enabled||{})[e];h+='<button class="row task" data-act="sndon" data-k="'+e+'" aria-pressed="'+on+'"><span class="box">✓</span><span class="lbl"><b>'+(e==="tahlil"?"Tahlil":PRN[e])+'</b></span></button>';});
+ if(window.Android.setProgram){var eon=(st.enabled||{}).encourage!==false;h+='<button class="row task" data-act="sndon" data-k="encourage" aria-pressed="'+eon+'"><span class="box">✓</span><span class="lbl"><b>'+(lang==="es"?"Mensajes de ánimo":"Messages d'encouragement")+'</b></span></button>';}
  return h+'</div>';}
 function pushAndroid(){try{if(window.Android&&S.profile){if(window.Android.setLocation)window.Android.setLocation(S.profile.lat,S.profile.lng);if(window.Android.setPrayerSettings)window.Android.setPrayerSettings(JSON.stringify(S.adj||{}),-1);}}catch(e){}}
+
+var lastProg="";
+function pushProgram(){try{if(!window.Android||!window.Android.setProgram||!S.profile)return;var day=iso(new Date()),o=prayTimes(day);if(!o)return;
+ var pr={};PR.forEach(function(p){pr[p]=hm(o[p]);});var map={},items=[];
+ for(var i=0;i<7;i++){var s=addDays(day,i),w=parse(s).getDay();buildDay(s).forEach(function(e){if((e.cls!=="act"&&e.cls!=="goal")||e.m<0||e.m>=1440)return;var k=e.lbl+"|"+e.m;
+  if(!map[k]){map[k]={title:e.lbl,time:hm(e.m),days:[]};items.push(map[k]);}if(map[k].days.indexOf(w)<0)map[k].days.push(w);});}
+ var j=JSON.stringify({lang:lang,date:day,prayers:pr,items:items});if(j===lastProg)return;lastProg=j;window.Android.setProgram(j);}catch(e){}}
 
 /* ---------------- web reminder (app open) ---------------- */
 var lastNotif="";
@@ -510,7 +518,8 @@ function render(){
  var v=document.getElementById("view");var tabs=document.getElementById("tabs");
  if(wz||!S.profile){if(!wz){startWizard();return;}tabs.hidden=true;v.innerHTML=renderWizard();return;}
  tabs.hidden=false;["today","week","fiches","me"].forEach(function(x){var b=document.getElementById("tab-"+x);b.textContent=t(x);b.setAttribute("aria-selected",String(x===tab));});
- v.innerHTML=tab==="today"?renderToday():tab==="week"?renderWeek():tab==="fiches"?renderFiches():renderMe();}
+ v.innerHTML=tab==="today"?renderToday():tab==="week"?renderWeek():tab==="fiches"?renderFiches():renderMe();
+ pushProgram();}
 
 document.addEventListener("input",function(e){var el=e.target;if(!wz)return;
  if(el.dataset.f){if(el.dataset.f==="city"){var c=CITIES.filter(function(x){return x[0]===el.value;})[0];if(c){wz.p.city=c[0];wz.p.lat=c[1];wz.p.lng=c[2];wz.loc="";}render();return;}wz.p[el.dataset.f]=el.value;}
